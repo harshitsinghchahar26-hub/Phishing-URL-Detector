@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="description" content="PhishGuard local phishing URL risk analyzer">
+	<title>PhishGuard | Phishing URL Detector</title>
+	<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+	<div class="app-shell">
+		<header class="site-header">
+			<a class="brand" href="/" aria-label="PhishGuard home">
+				<span class="brand-mark" aria-hidden="true">&#x1F6E1;</span>
+				<span>
+					<strong>PhishGuard</strong>
+					<small>Phishing URL Detector</small>
+				</span>
+			</a>
+			<div class="local-status" aria-label="Local analysis status">
+				<span class="status-dot" aria-hidden="true"></span>
+				<span>Local Analysis</span>
+			</div>
+		</header>
+
+		<main>
+			<section class="hero" aria-labelledby="page-title">
+				<div class="hero-copy">
+					<p class="eyebrow">STATIC URL INTELLIGENCE <span>///</span> PRIVATE BY DESIGN</p>
+					<h1 id="page-title">Analyze suspicious URLs<br><em>before you trust them.</em></h1>
+					<p class="hero-description">An explainable URL-based security analyzer that identifies suspicious characteristics without visiting the submitted website.</p>
+				</div>
+				<div class="hero-metric" aria-label="Analysis mode">
+					<span class="metric-label">ANALYSIS MODE</span>
+					<strong>LOCAL ONLY</strong>
+					<span class="metric-line"></span>
+					<small>No external requests</small>
+				</div>
+			</section>
+			<section class="dashboard-section" aria-labelledby="dashboard-title">
+				<div class="section-heading dashboard-heading">
+					<div><p class="section-kicker">LIVE TELEMETRY</p><h2 id="dashboard-title">Security Dashboard</h2></div>
+					<button class="ghost-button dashboard-refresh" id="refresh-dashboard-button" type="button"><span aria-hidden="true">&#x21BB;</span> Refresh Dashboard</button>
+				</div>
+				<p class="dashboard-status" id="dashboard-status" role="status">Loading statistics...</p>
+				<div class="stat-cards" id="stat-cards" aria-live="polite">
+					<article class="stat-card"><span>Total scans</span><strong id="stat-total">0</strong><small>All analyzed URLs</small></article>
+					<article class="stat-card stat-safe"><span>Safe</span><strong id="stat-safe">0</strong><small>Low-risk results</small></article>
+					<article class="stat-card stat-suspicious"><span>Suspicious</span><strong id="stat-suspicious">0</strong><small>Needs review</small></article>
+					<article class="stat-card stat-phishing"><span>Phishing</span><strong id="stat-phishing">0</strong><small>High-risk results</small></article>
+				</div>
+				<div class="dashboard-lower">
+					<article class="panel dashboard-panel average-panel"><p class="section-kicker">AVERAGE RISK SCORE</p><div><strong id="average-score">0</strong><span>/ 100</span></div><small>Across all saved analyses</small></article>
+					<article class="panel dashboard-panel distribution-panel"><div class="panel-title"><div><p class="section-kicker">DISTRIBUTION</p><h3>Risk Distribution</h3></div></div><div class="distribution-bars" id="distribution-bars"></div></article>
+					<article class="panel dashboard-panel recent-panel"><div class="panel-title"><div><p class="section-kicker">LATEST ACTIVITY</p><h3>Recent Analyses</h3></div></div><div class="recent-list" id="recent-list"><p class="recent-empty">No recent analyses.</p></div></article>
+				</div>
+			</section>
+
+			<section class="analysis-card panel" aria-labelledby="check-title">
+				<div class="section-heading">
+					<div>
+						<p class="section-kicker">01 / INPUT</p>
+						<h2 id="check-title">Check a URL</h2>
+					</div>
+					<span class="scan-badge">READY TO SCAN</span>
+				</div>
+				<form id="analysis-form" novalidate>
+					<label for="url-input">Website address</label>
+					<div class="input-row">
+						<div class="input-wrap">
+							<span class="input-prefix" aria-hidden="true">URL://</span>
+							<input id="url-input" name="url" type="text" inputmode="url" autocomplete="off" placeholder="https://example.com" maxlength="2048" aria-describedby="url-help form-error" required>
+						</div>
+						<button class="primary-button" type="submit">
+							<span aria-hidden="true">&#x1F50D;</span> Analyze URL
+						</button>
+					</div>
+					<p class="field-help" id="url-help"><span aria-hidden="true">&#x2139;</span> Your URL is analyzed based on its structure. We never open or visit the submitted website.</p>
+					<p class="form-error" id="form-error" role="alert" hidden></p>
+				</form>
+			</section>
+
+			<section class="empty-state" id="empty-state" aria-live="polite">
+				<span class="empty-icon" aria-hidden="true">&#x25C8;</span>
+				<p>Enter a URL above to begin your security analysis.</p>
+			</section>
+
+			<section class="results" id="results" aria-labelledby="results-title" hidden>
+				<div class="results-heading">
+					<div>
+						<p class="section-kicker">02 / ASSESSMENT</p>
+						<h2 id="results-title">Analysis results</h2>
+					</div>
+					<div class="result-actions">
+						<button class="ghost-button report-trigger" id="report-button" type="button" hidden>View Threat Report</button>
+						<button class="ghost-button" id="clear-button" type="button">Clear result</button>
+					</div>
+				</div>
+
+				<div class="results-overview">
+					<article class="score-card panel" aria-live="polite">
+						<div class="score-card-top"><span>RISK SCORE</span><span id="score-label">0 / 100</span></div>
+						<div class="risk-meter" aria-hidden="true"><span id="risk-meter-fill"></span></div>
+						<div class="score-value"><strong id="risk-score">0</strong><span>/100</span></div>
+						<div class="classification-row"><span id="classification-dot" class="classification-dot"></span><strong id="classification">SAFE</strong></div>
+						<p class="result-url" id="result-url"></p>
+					</article>
+
+					<article class="disclaimer-card panel">
+						<p class="section-kicker">ASSESSMENT NOTE</p>
+						<p id="disclaimer">This educational result is based on URL characteristics and is not a definitive security verdict.</p>
+						<div class="note-rule"></div>
+						<p class="small-note">A low score is not proof that a website is safe. Always verify the domain independently.</p>
+					</article>
+				</div>
+
+				<div class="results-grid">
+					<article class="panel content-panel indicators-panel">
+						<div class="panel-title"><span class="panel-icon" aria-hidden="true">!</span><div><p class="section-kicker">EXPLAINABLE BREAKDOWN</p><h3>Security Analysis</h3></div></div>
+						<p class="indicator-summary">Detected indicators: <strong id="indicator-count">0</strong></p>
+						<ul class="indicator-list" id="indicator-list"></ul>
+					</article>
+
+					<article class="panel content-panel">
+						<div class="panel-title"><span class="panel-icon" aria-hidden="true">#</span><div><p class="section-kicker">PARSED DATA</p><h3>URL Details</h3></div></div>
+						<dl class="details-grid" id="details-grid"></dl>
+					</article>
+				</div>
+
+				<article class="panel content-panel recommendations-panel">
+					<div class="panel-title"><span class="panel-icon recommendation-icon" aria-hidden="true">&#x2713;</span><div><p class="section-kicker">NEXT STEPS</p><h3>Recommendations</h3></div></div>
+					<ul class="recommendation-list" id="recommendation-list"></ul>
+				</article>
+			</section>
+
+			<section class="report-modal" id="report-modal" role="dialog" aria-modal="true" aria-labelledby="report-title" hidden>
+			<div class="report-dialog">
+				<div class="report-dialog-header">
+					<div><p class="section-kicker">PHISHGUARD / LOCAL ASSESSMENT</p><h2 id="report-title">Security Threat Report</h2><p class="report-subtitle">Phishing URL Security Analysis</p></div>
+					<button class="modal-close" id="close-report-button" type="button" aria-label="Close threat report">&times;</button>
+				</div>
+				<div class="report-toolbar"><span id="report-feedback" role="status"></span><div><button class="ghost-button" id="copy-report-button" type="button">Copy Report</button><button class="primary-button report-download" id="download-report-button" type="button">Download Report</button></div></div>
+				<div class="report-content" id="report-content"></div>
+			</div>
+		</section>
+
+			<section class="history-section panel" aria-labelledby="history-title">
+				<div class="section-heading">
+					<div><p class="section-kicker">03 / RECORDS</p><h2 id="history-title">Analysis History</h2></div>
+					<button class="ghost-button" id="clear-history-button" type="button">Clear History</button>
+				</div>
+				<div class="history-empty" id="history-empty"><span aria-hidden="true">&#x25F7;</span><p>No analyses saved yet.</p></div>
+				<ul class="history-list" id="history-list" aria-live="polite"></ul>
+				<p class="history-error" id="history-error" role="alert" hidden></p>
+			</section>
+		</main>
+
+		<footer class="site-footer"><span>PHISHGUARD / EDUCATIONAL SECURITY TOOL</span><span>NO NETWORK ACCESS TO SUBMITTED URLS</span></footer>
+	</div>
+	<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
